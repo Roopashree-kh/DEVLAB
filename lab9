@@ -1,4 +1,4 @@
-Corrected datasheet (with the manual's file names)
+Program 9: Organize Kubernetes Pods Using Labels and Namespaces
 
 Step 1: Create the folder.
 
@@ -11,48 +11,127 @@ Step 2: Start Minikube (skip if minikube status shows Running).
 bash
 minikube start --driver=docker
 
-Step 3: Create namespaces.yaml with the namespace YAML from your Step 2.
+Step 3: Create namespaces.yaml.
 
 bash
 nano namespaces.yaml
 
-Step 4: Create pods.yaml with the four-pod YAML from your Step 3.
+Paste this, then save with Ctrl+O, Enter, Ctrl+X:
+
+yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dev
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: prod
+
+Step 4: Create pods.yaml.
 
 bash
 nano pods.yaml
 
-Step 5: Apply both files.
+Paste this, then save with Ctrl+O, Enter, Ctrl+X:
+
+yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-pod
+  namespace: dev
+  labels:
+    app: frontend
+    env: dev
+spec:
+  containers:
+  - name: frontend
+    image: nginx
+    ports:
+    - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-pod
+  namespace: dev
+  labels:
+    app: backend
+    env: dev
+spec:
+  containers:
+  - name: backend
+    image: nginx
+    ports:
+    - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: frontend-pod
+  namespace: prod
+  labels:
+    app: frontend
+    env: prod
+spec:
+  containers:
+  - name: frontend
+    image: nginx
+    ports:
+    - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: backend-pod
+  namespace: prod
+  labels:
+    app: backend
+    env: prod
+spec:
+  containers:
+  - name: backend
+    image: nginx
+    ports:
+    - containerPort: 80
+
+Step 5: Check that both files exist.
+
+bash
+ls
+
+Step 6: Apply the namespaces first, then the pods.
 
 bash
 kubectl apply -f namespaces.yaml
 kubectl apply -f pods.yaml
 
-Step 6: Verify pods by namespace.
+Step 7: Verify the pods by namespace. Run again until STATUS is Running.
 
 bash
 kubectl get pods -n dev
 kubectl get pods -n prod
 
-Step 7: Check pod status in the default namespace, then in all namespaces.
+Step 8: Check the pod status in the default namespace, then in all namespaces.
 
 bash
 kubectl get pods
 kubectl get pods -A
 
-Step 8: Filter pods by label.
+Step 9: Filter the pods by label.
 
 bash
 kubectl get pods -n dev -l app=frontend
 kubectl get pods -n prod -l app=backend
 
-Step 9: Clean up.
+Step 10: Clean up.
 
 bash
 kubectl delete namespace dev prod
-Output
-Step	Output
-5	namespace/dev created, namespace/prod created, then pod/frontend-pod created and pod/backend-pod created (printed twice, once per namespace)
-6	frontend-pod 1/1 Running and backend-pod 1/1 Running for each namespace. If it says ContainerCreating, run it again after a few seconds.
-7	kubectl get pods prints No resources found in default namespace. and get pods -A lists all four pods, plus the system pods in kube-system
-8	Only frontend-pod from dev, then only backend-pod from prod
-9	namespace "dev" deleted and namespace "prod" deleted. This can take 30 seconds.
+
+Step 11: Confirm.
+
+bash
+kubectl get namespaces
