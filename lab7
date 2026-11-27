@@ -1,0 +1,147 @@
+Program 7: Deploy a Web Application to Kubernetes using Minikube
+
+Step 1: Create the folder.
+
+bash
+mkdir program-7
+cd program-7
+
+Step 2: Start Minikube.
+
+bash
+minikube start
+
+Step 3: Check the status.
+
+bash
+minikube status
+
+Step 4: Run this only if any line in Step 3 is not Running.
+
+bash
+minikube delete
+minikube start --driver=docker
+
+Step 5: Create the deployment file.
+
+bash
+nano nginx-deployment.yaml
+
+Paste this:
+
+yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: nginx
+
+  template:
+    metadata:
+      labels:
+        app: nginx
+
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              protocol: TCP
+
+Save with Ctrl+O, Enter, Ctrl+X.
+
+Step 6: Create the service file.
+
+bash
+nano nginx-service.yaml
+
+Paste this:
+
+yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  type: NodePort
+  selector:
+    app: nginx
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30080
+
+Save with Ctrl+O, Enter, Ctrl+X.
+
+Step 7: Check the files.
+
+bash
+ls
+
+Step 8: Apply the deployment.
+
+bash
+kubectl apply -f nginx-deployment.yaml
+
+Step 9: Check the deployment and pods. Run again until READY is 2/2.
+
+bash
+kubectl get deployments
+kubectl get pods
+
+Step 10: Apply the service file.
+
+bash
+kubectl apply -f nginx-service.yaml
+
+Step 11: Expose the deployment as a service.
+
+bash
+kubectl expose deployment nginx-deployment --type=NodePort --port=80
+
+Step 12: Check the services.
+
+bash
+kubectl get services
+
+Step 13: Access the web app. The browser opens with the nginx page. On WSL, keep this terminal open and paste the printed URL into Chrome if it doesn't open.
+
+bash
+minikube service nginx-deployment
+
+Step 14: Clean up. Press Ctrl+C first to stop the tunnel from Step 13, then run these.
+
+bash
+kubectl delete pods --all
+kubectl delete svc --all
+kubectl delete deployments --all
+
+Step 15: Confirm it's empty.
+
+bash
+kubectl get all
+Output
+Step	Output
+2	Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default
+3	type: Control Plane, host: Running, kubelet: Running, apiserver: Running, kubeconfig: Configured
+8	deployment.apps/nginx-deployment created
+9	nginx-deployment 2/2 2 2 and two pods 1/1 Running
+10	service/nginx-service created
+11	service/nginx-deployment exposed
+12	nginx-deployment NodePort ... 80:3xxxx/TCP and nginx-service NodePort ... 80:30080/TCP
+13	Browser shows Welcome to nginx!
+14	pod ... deleted, service ... deleted, deployment.apps "nginx-deployment" deleted
+15	Only service/kubernetes remains
+
+If Step 11 says services "nginx-deployment" already exists, run kubectl delete service nginx-deployment and then Step 11 again.
