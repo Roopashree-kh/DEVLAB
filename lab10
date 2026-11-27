@@ -1,0 +1,157 @@
+Program 10: Demonstrate Kubernetes Dashboard and CLI for Cluster Monitoring
+
+Use two terminal tabs. minikube dashboard keeps running, so run all other commands in the second tab. In Ubuntu, open a second tab with Ctrl+Shift+T. In Windows Terminal, use the ˅ arrow next to + and choose Ubuntu.
+
+Step 1: Create the folder.
+
+bash
+mkdir program-10
+cd program-10
+
+Step 2: Start the Minikube cluster with 2 CPUs and 4096 MB memory.
+
+bash
+minikube start --cpus=2 --memory=4096
+
+If it says the memory is more than WSL or Docker allows, use --memory=2200 instead.
+
+Step 3: Check the status.
+
+bash
+minikube status
+
+Step 4: Verify the nodes.
+
+bash
+kubectl get nodes
+
+If kubectl isn't installed, use minikube kubectl -- get nodes.
+
+Step 5: Start the dashboard in tab 1, and leave it running.
+
+bash
+minikube dashboard
+
+It opens the browser. On WSL, if it doesn't open, copy the URL it prints (http://127.0.0.1:xxxxx/api/v1/namespaces/kubernetes-dashboard/...) into Chrome. Go to tab 2 for the next steps. In tab 2, run cd ~/program-10.
+
+Step 6: Create deployment.yaml in tab 2.
+
+bash
+nano deployment.yaml
+yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+
+Save with Ctrl+O, Enter, Ctrl+X.
+
+Step 7: Create service.yaml.
+
+bash
+nano service.yaml
+yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  selector:
+    app: nginx
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
+  type: NodePort
+
+Save with Ctrl+O, Enter, Ctrl+X.
+
+Step 8: Check the files.
+
+bash
+ls
+
+Step 9: Apply the deployment and the service.
+
+bash
+kubectl apply -f deployment.yaml
+kubectl apply -f service.yaml
+
+Step 10: Monitor the pods.
+
+bash
+kubectl get pods
+kubectl get pods -o wide
+
+Step 11: Check the nodes.
+
+bash
+kubectl get nodes
+kubectl describe nodes
+
+Step 12: Check the services.
+
+bash
+kubectl get svc
+kubectl describe svc nginx-service
+
+Step 13: Check the pod logs. Copy a pod name from kubectl get pods.
+
+bash
+kubectl get pods
+kubectl logs <pod-name>
+
+Step 14: Describe the pod and the deployment.
+
+bash
+kubectl describe pod <pod-name>
+kubectl describe deployment nginx-deployment
+
+Step 15: Access the app through Minikube.
+
+bash
+minikube service nginx-service
+
+The browser shows Welcome to nginx! On WSL, this terminal stays busy while the tunnel is open. Keep it open, paste the URL into Chrome if it doesn't open, and press Ctrl+C when you're done.
+
+Step 16: Open the dashboard in the browser (from Step 5) and check:
+
+Workloads → Deployments: nginx-deployment has 2/2.
+Workloads → Pods: both nginx pods are Running.
+Workloads → Replica Sets: one nginx replica set.
+Service → Services: nginx-service.
+Cluster → Nodes: minikube.
+
+If you closed the dashboard, start it again with minikube dashboard. On the page, set the namespace dropdown to default.
+
+Step 17: Clean up. Use the manual's three commands, or the recommended one instead.
+
+bash
+kubectl delete pods --all
+kubectl delete svc --all
+kubectl delete deployments --all
+
+or only what this program created:
+
+bash
+kubectl delete -f service.yaml -f deployment.yaml
+
+Step 18: Stop the dashboard with Ctrl+C in tab 1, then stop the cluster.
+
+bash
+minikube stop
