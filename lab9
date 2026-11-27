@@ -1,0 +1,58 @@
+Corrected datasheet (with the manual's file names)
+
+Step 1: Create the folder.
+
+bash
+mkdir program-9
+cd program-9
+
+Step 2: Start Minikube (skip if minikube status shows Running).
+
+bash
+minikube start --driver=docker
+
+Step 3: Create namespaces.yaml with the namespace YAML from your Step 2.
+
+bash
+nano namespaces.yaml
+
+Step 4: Create pods.yaml with the four-pod YAML from your Step 3.
+
+bash
+nano pods.yaml
+
+Step 5: Apply both files.
+
+bash
+kubectl apply -f namespaces.yaml
+kubectl apply -f pods.yaml
+
+Step 6: Verify pods by namespace.
+
+bash
+kubectl get pods -n dev
+kubectl get pods -n prod
+
+Step 7: Check pod status in the default namespace, then in all namespaces.
+
+bash
+kubectl get pods
+kubectl get pods -A
+
+Step 8: Filter pods by label.
+
+bash
+kubectl get pods -n dev -l app=frontend
+kubectl get pods -n prod -l app=backend
+
+Step 9: Clean up.
+
+bash
+kubectl delete namespace dev prod
+Output
+Step	Output
+5	namespace/dev created, namespace/prod created, then pod/frontend-pod created and pod/backend-pod created (printed twice, once per namespace)
+6	frontend-pod 1/1 Running and backend-pod 1/1 Running for each namespace. If it says ContainerCreating, run it again after a few seconds.
+7	kubectl get pods prints No resources found in default namespace. and get pods -A lists all four pods, plus the system pods in kube-system
+8	Only frontend-pod from dev, then only backend-pod from prod
+9	namespace "dev" deleted and namespace "prod" deleted. This can take 30 seconds.
